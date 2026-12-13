@@ -1,6 +1,39 @@
 <a href="https://leantime.io"><img src="https://leantime.io/wp-content/uploads/2023/03/leantime_logo.png" alt="Leantime Logo" width="300"/></a>
 # Leantime Docker Deployment Guide
 
+## Deployment in this repository
+
+This Compose stack runs only Leantime. It uses the shared Agora PostgreSQL-wire
+service at `agora-db:18071`; it does not start a MySQL container. The shared
+`bkg-core` and `bkg_net` Docker networks must already exist.
+
+The Compose file binds `127.0.0.1:8080` for local browser access. Public HTTPS
+traffic is routed through Traefik at `https://lean.untouched.dev`.
+
+Create the session secret and check that the database secret is present:
+
+```sh
+LEANTIME_SECRETS_DIR=./secrets ./scripts/init-secrets.sh
+```
+
+`secrets/leantime_agora_password` must contain the password for Agora's
+`leantime` PostgreSQL-wire account. The setup script will not generate or
+replace it because it must match Agora's stored account. Provide it through a
+secure channel. The script generates `leantime_session_password` if it is
+missing and sets the secret directory and files to mode `700` and `600`.
+
+Then validate and start the stack:
+
+```sh
+docker compose config --quiet
+docker compose up -d
+```
+
+Non-secret site settings such as `LEAN_APP_URL`, `LEAN_SITENAME`, and
+`LEAN_VERSION` can be set in the ignored `.env` file. The generic examples
+below describe the upstream image and may use a standalone MySQL service; they
+do not describe this repository's Compose stack.
+
 
 [![License Badge](https://img.shields.io/github/license/leantime/leantime?style=flat-square)](https://www.gnu.org/licenses/agpl-3.0.en.html)
 [![Docker Hub Badge](https://img.shields.io/docker/pulls/leantime/leantime?style=flat-square)](https://hub.docker.com/r/leantime/leantime)
